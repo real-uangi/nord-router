@@ -158,6 +158,15 @@ token 缺失或无效、NordVPN 设置失败、连接超时，或 `nordlynx` 接
 就绪时，`nordvpn-connect` 会失败，Dante 不会启动。正常运行中 VPN
 掉线时，NordVPN 自动连接负责恢复；恢复前 Kill Switch 应阻止代理泄漏。
 
+容器收到正常退出信号时，s6-overlay 会按依赖关系先停止 Dante，然后在
+`nordvpnd` 仍可用时关闭自动连接并执行 `nordvpn disconnect`，最后再
+停止 daemon，从而及时释放 NordVPN 连接名额。启动流程中途失败时也会
+执行同一清理逻辑。
+
+请使用 `docker stop`、`docker compose down` 等正常停止方式。直接使用
+`docker kill --signal KILL`、宿主机断电或进程被强制杀死时，任何容器内
+退出钩子都没有机会执行。
+
 ## CI/CD
 
 `.github/workflows/release.yml` 在以下情况运行：
@@ -180,4 +189,3 @@ token 缺失或无效、NordVPN 设置失败、连接超时，或 `nordlynx` 接
 - [NordVPN 官方 Docker 镜像指南](https://support.nordvpn.com/hc/en-us/articles/20465811527057-How-to-build-the-NordVPN-Docker-image)
 - [NordVPN Linux token 登录](https://support.nordvpn.com/hc/en-us/articles/20286980309265-How-to-log-in-to-NordVPN-without-a-GUI-using-a-token)
 - [NordVPN Linux CLI 使用说明](https://support.nordvpn.com/hc/en-us/articles/20196094470929-How-to-install-the-NordVPN-app-on-Linux-distributions)
-

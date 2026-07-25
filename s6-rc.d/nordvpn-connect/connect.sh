@@ -178,6 +178,17 @@ wait_for_connection() {
   fail "NordLynx did not become ready within ${CONNECTION_WAIT_SECONDS}s"
 }
 
+cleanup_failed_startup() {
+  local status=$?
+
+  trap - EXIT
+  if (( status != 0 )); then
+    log "startup failed; releasing any NordVPN connection"
+    /etc/s6-overlay/s6-rc.d/nordvpn-connect/disconnect.sh || true
+  fi
+  exit "$status"
+}
+
 main() {
   local token=''
 
@@ -185,7 +196,7 @@ main() {
 
   # This also records the required consent choice, keeping token login fully
   # non-interactive on a fresh container.
-  run_idempotent_setting nordvpn set analytics disabled
+  run_idempotent_setting nordvpn set analytics off
 
   if nordvpn account >/dev/null 2>&1; then
     log "reusing existing NordVPN login"
@@ -230,4 +241,6 @@ main() {
 }
 
 declare -a CONNECT_ARGS=()
+trap cleanup_failed_startup EXIT
 main "$@"
+trap - EXIT

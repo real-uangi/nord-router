@@ -57,10 +57,11 @@ COPY danted.conf /etc/danted.conf
 RUN chmod 0755 \
         /etc/s6-overlay/s6-rc.d/nordvpnd/run \
         /etc/s6-overlay/s6-rc.d/nordvpn-connect/connect.sh \
+        /etc/s6-overlay/s6-rc.d/nordvpn-connect/disconnect.sh \
+        /etc/s6-overlay/s6-rc.d/nordvpn-connect/down \
         /etc/s6-overlay/s6-rc.d/nordvpn-connect/up \
         /etc/s6-overlay/s6-rc.d/danted/run
 
 EXPOSE 1080/tcp
 
 ENTRYPOINT ["/init"]
-
