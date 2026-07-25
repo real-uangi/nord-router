@@ -1,0 +1,10 @@
+#!/usr/bin/execlineb
+with-contenv
+s6-setuidgid root
+
+foreground {
+    echo "[danted] starting SOCKS5 server on 0.0.0.0:1080"
+}
+
+exec /usr/sbin/danted -f /etc/danted.conf
+

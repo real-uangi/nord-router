@@ -1,0 +1,9 @@
+#!/command/with-contenv bash
+set -euo pipefail
+
+install -d -m 0770 -o root -g nordvpn /run/nordvpn
+install -d -m 0750 -o root -g nordvpn /var/log/nordvpn
+
+echo "[nordvpnd] starting NordVPN daemon"
+exec /usr/sbin/nordvpnd
+
