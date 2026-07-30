@@ -1,21 +1,20 @@
-FROM ubuntu:24.04
+FROM debian:bookworm-slim
 
 WORKDIR /nord-router
 
 ENV DEBIAN_FRONTEND=noninteractive
 ENV NORDVPN_CONNECT=''
 ENV LOCAL_NETS='10.0.0.0/8,172.16.0.0/12,192.168.0.0/16'
-
-ARG NORDVPN_VERSION=5.2.0
+ENV DANTE_LOG_MODE=errors
 
 RUN set -eux; \
     apt-get update; \
     apt-get install -y --no-install-recommends \
-        apt-transport-https \
         ca-certificates \
         curl \
         dante-server \
         iproute2 \
+        iptables \
         nftables \
         xz-utils; \
     curl -fsSL -o /etc/apt/trusted.gpg.d/nordvpn_public.asc \
@@ -23,7 +22,7 @@ RUN set -eux; \
     echo "deb https://repo.nordvpn.com/deb/nordvpn/debian stable main" \
         > /etc/apt/sources.list.d/nordvpn.list; \
     apt-get update; \
-    apt-get install -y --no-install-recommends "nordvpn=${NORDVPN_VERSION}"; \
+    apt-get install -y --no-install-recommends nordvpn; \
     apt-get clean; \
     rm -rf /var/lib/apt/lists/*
 
@@ -52,7 +51,7 @@ RUN set -eux; \
     rm -f /tmp/s6-overlay-*.tar.xz
 
 COPY s6-rc.d /etc/s6-overlay/s6-rc.d/
-COPY danted.conf /etc/danted.conf
+COPY danted.conf.template /etc/danted.conf.template
 
 RUN chmod 0755 \
         /etc/s6-overlay/s6-rc.d/nordvpnd/run \
@@ -60,7 +59,8 @@ RUN chmod 0755 \
         /etc/s6-overlay/s6-rc.d/nordvpn-connect/disconnect.sh \
         /etc/s6-overlay/s6-rc.d/nordvpn-connect/down \
         /etc/s6-overlay/s6-rc.d/nordvpn-connect/up \
-        /etc/s6-overlay/s6-rc.d/danted/run
+        /etc/s6-overlay/s6-rc.d/danted/run \
+        /etc/s6-overlay/s6-rc.d/danted/start.sh
 
 EXPOSE 1080/tcp
 

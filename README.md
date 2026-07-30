@@ -73,17 +73,29 @@ United_States New_York
 未设置、空字符串或仅包含空白时都会回退到该默认值。容器每次启动都会
 清空并重建 NordVPN allowlist，因此不要依赖容器内手工添加的规则。
 
+### 代理日志
+
+`DANTE_LOG_MODE` 控制 Dante 的连接日志，默认值为 `errors`：仅记录错误，
+避免高并发短连接时 Docker 日志 I/O 成为转发瓶颈。排障时可设置为
+`connections`，恢复连接、断开和错误日志：
+
+```bash
+-e DANTE_LOG_MODE=connections
+```
+
+其他值会使 Dante 在启动前失败，不会以未知日志策略启动代理。
+
 ## 本地构建
 
 ```bash
 docker build -t nord-router:local .
 ```
 
-NordVPN 和 s6-overlay 默认固定版本，也可显式覆盖：
+镜像基于 `debian:bookworm-slim`。NordVPN 在构建时从其 Debian stable
+仓库安装最新版本；s6-overlay 版本固定，但可显式覆盖：
 
 ```bash
 docker build \
-  --build-arg NORDVPN_VERSION=5.2.0 \
   --build-arg S6_OVERLAY_VERSION=3.2.1.0 \
   -t nord-router:local .
 ```
