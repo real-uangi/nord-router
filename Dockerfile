@@ -1,4 +1,4 @@
-FROM debian:bookworm-slim
+FROM ubuntu:24.04
 
 WORKDIR /nord-router
 
@@ -11,6 +11,7 @@ ENV DANTE_LOG_MODE=errors
 RUN set -eux; \
     apt-get update; \
     apt-get install -y --no-install-recommends \
+        apt-transport-https \
         ca-certificates \
         curl \
         dante-server \

@@ -115,8 +115,8 @@ Docker 的 `--dns` 仅用于 NordVPN 隧道建立前的容器启动解析；它�
 docker build -t nord-router:local .
 ```
 
-镜像基于 `debian:bookworm-slim`。NordVPN 在构建时从其 Debian stable
-仓库安装最新版本；s6-overlay 版本固定，但可显式覆盖：
+镜像基于 `ubuntu:24.04`。NordVPN 在构建时从其 Debian stable 仓库安装
+最新版本；s6-overlay 版本固定，但可显式覆盖：
 
 ```bash
 docker build \
