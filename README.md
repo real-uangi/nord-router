@@ -62,6 +62,30 @@ United_States New_York
 
 该变量只接受位置参数，不接受以 `-` 开头的 CLI 选项。
 
+### NordVPN 自定义 DNS
+
+`NORDVPN_DNS` 控制 NordVPN 隧道使用的自定义 DNS，默认值为：
+
+```text
+1.1.1.1 8.8.8.8
+```
+
+它接受一或两个空格分隔的 IPv4 地址，并在启用 Kill Switch 前应用。例如，
+可仅使用 Cloudflare DNS：
+
+```bash
+-e NORDVPN_DNS='1.1.1.1'
+```
+
+如需禁用 NordVPN 自定义 DNS，显式传入空值：
+
+```bash
+-e NORDVPN_DNS=''
+```
+
+Docker 的 `--dns` 仅用于 NordVPN 隧道建立前的容器启动解析；它不替代
+`NORDVPN_DNS` 的 VPN 内 DNS 策略。
+
 ### 内网旁路
 
 `LOCAL_NETS` 是逗号分隔的 IPv4 CIDR。默认值为：
@@ -115,6 +139,7 @@ docker run -d --name nord-router \
   -p 127.0.0.1:1080:1080 \
   -e NORDVPN_TOKEN_FILE=/run/secrets/nordvpn_token \
   -e NORDVPN_CONNECT=Japan \
+  -e NORDVPN_DNS='1.1.1.1 8.8.8.8' \
   -e LOCAL_NETS='10.0.0.0/8,172.16.0.0/12,192.168.0.0/16' \
   -v "$PWD/nordvpn-token.txt:/run/secrets/nordvpn_token:ro" \
   ghcr.io/real-uangi/nord-router:latest

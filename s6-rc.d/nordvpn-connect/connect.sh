@@ -162,6 +162,50 @@ parse_connect_args() {
   done
 }
 
+is_ipv4_address() {
+  local address="$1"
+  local octet
+  local -a octets=()
+  local IFS='.'
+
+  read -r -a octets <<< "$address"
+  (( ${#octets[@]} == 4 )) || return 1
+
+  for octet in "${octets[@]}"; do
+    [[ "$octet" =~ ^[0-9]{1,3}$ ]] || return 1
+    (( 10#$octet <= 255 )) || return 1
+  done
+}
+
+configure_custom_dns() {
+  local dns_value="${NORDVPN_DNS:-}"
+  local address
+  local IFS=$' \t\n'
+
+  DNS_ARGS=()
+  if [[ -z "${dns_value//[[:space:]]/}" ]]; then
+    log "NORDVPN_DNS is empty; disabling NordVPN custom DNS"
+    run_idempotent_setting nordvpn set dns off
+    return 0
+  fi
+
+  [[ "$dns_value" != *$'\n'* && "$dns_value" != *$'\r'* ]] \
+    || fail "NORDVPN_DNS must contain one or two whitespace-separated IPv4 addresses"
+  read -r -a DNS_ARGS <<< "$dns_value"
+
+  if (( ${#DNS_ARGS[@]} == 0 || ${#DNS_ARGS[@]} > 2 )); then
+    fail "NORDVPN_DNS accepts one or two whitespace-separated IPv4 addresses"
+  fi
+
+  for address in "${DNS_ARGS[@]}"; do
+    is_ipv4_address "$address" \
+      || fail "NORDVPN_DNS contains an invalid IPv4 address"
+  done
+
+  log "configuring NordVPN custom DNS"
+  run_idempotent_setting nordvpn set dns "${DNS_ARGS[@]}"
+}
+
 wait_for_connection() {
   local attempt
 
@@ -214,6 +258,7 @@ main() {
   parse_connect_args
 
   run_idempotent_setting nordvpn set technology nordlynx
+  configure_custom_dns
   run_idempotent_setting nordvpn set lan-discovery disabled
   configure_allowlist
   run_idempotent_setting nordvpn set killswitch enabled
@@ -241,6 +286,10 @@ main() {
 }
 
 declare -a CONNECT_ARGS=()
-trap cleanup_failed_startup EXIT
-main "$@"
-trap - EXIT
+declare -a DNS_ARGS=()
+
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+  trap cleanup_failed_startup EXIT
+  main "$@"
+  trap - EXIT
+fi

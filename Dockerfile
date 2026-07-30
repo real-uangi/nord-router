@@ -5,6 +5,7 @@ WORKDIR /nord-router
 ENV DEBIAN_FRONTEND=noninteractive
 ENV NORDVPN_CONNECT=''
 ENV LOCAL_NETS='10.0.0.0/8,172.16.0.0/12,192.168.0.0/16'
+ENV NORDVPN_DNS='1.1.1.1 8.8.8.8'
 ENV DANTE_LOG_MODE=errors
 
 RUN set -eux; \
@@ -14,7 +15,6 @@ RUN set -eux; \
         curl \
         dante-server \
         iproute2 \
-        iptables \
         nftables \
         xz-utils; \
     curl -fsSL -o /etc/apt/trusted.gpg.d/nordvpn_public.asc \
